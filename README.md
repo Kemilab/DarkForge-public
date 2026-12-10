@@ -1,77 +1,104 @@
 # DarkForge-Infra
 
-## Repo strucutre
+Ansible code for a small self-hosted platform running on four VPS nodes (2× Oracle Cloud ARM, 2× Hetzner).
+Every service runs in Docker, all nodes are connected through a self-hosted NetBird mesh, and only one node faces the public web.
 
-## Hosts config
+> The primary repository lives on a self-hosted Forgejo instance reachable only over the NetBird mesh.
+> This is a sanitized public copy: real inventory IPs and the Ansible Vault are not included (see [Secrets](#secrets)).
 
-All server are located in `./inventory/hosts.yml`
+## Architecture
 
-Each server is setup as a child object. This allows from finer varible and custom configuration setup
+```mermaid
+flowchart LR
+    Internet((Internet)) -->|443 via Cloudflare| Edge
+    Internet -->|25 / 465 / 993| Compute
 
----
+    subgraph Mesh["NetBird mesh 10.10.0.0/16"]
+        Edge["ora-pro-edge-01<br/>Traefik, Authentik"]
+        Mgmt["ora-pro-mgmt-01<br/>Forgejo + runner, Arcane, Beszel, WordPress"]
+        Compute["htz-pro-comp-01<br/>Stalwart, Nextcloud, Vaultwarden, Calagopus"]
+        VPN["htz-pro-vpn-01<br/>NetBird control plane"]
+    end
 
-## Hosts variables
+    Edge -->|mesh| Mgmt
+    Edge -->|mesh| Compute
+    VPN -.->|control plane| Edge & Mgmt & Compute
+```
 
-Group vars and per host var are located in `./inventory/group_vars/*`
+| Host | Group | Role | Services |
+| --- | --- | --- | --- |
+| `ora-pro-edge-01` | `edge` | Public entry point | Traefik, Authentik |
+| `ora-pro-mgmt-01` | `management` | Tooling and CI | Forgejo + Actions runner, Arcane (server), Beszel (hub), WordPress |
+| `htz-pro-comp-01` | `compute` | Application workloads | Stalwart mail, Nextcloud AIO, Vaultwarden, Calagopus |
+| `htz-pro-vpn-01` | `vpn` | Mesh control plane | NetBird management/signal/relay + dashboard |
 
-- /all - common vars that are not host depended
-- /vault - ansible vault storage
-- /compute,management,vpn,... - host specific variables
+Every node also runs the baseline: hardened `ansible` user, Docker, NetBird peer, Beszel agent and Arcane agent.
 
----
+## Security design
+
+- **Single public edge.** Only the edge node serves HTTPS. Backends are reached by Traefik over the NetBird mesh, not over the public internet.
+- **Cloudflare in front.** Traefik only trusts `X-Forwarded-*` from Cloudflare IP ranges. Certificates come from Let's Encrypt via the Cloudflare DNS-01 challenge, so no port 80 is open.
+- **Mesh-only admin panels.** Internal tools (`*.vpn.dark-forge.com`: Arcane, Forgejo, Beszel, Backrest) sit behind a `mesh-only` IP allow-list middleware (`10.10.0.0/16`).
+- **SSO.** Authentik is the OIDC provider. Arcane, for example, maps an Authentik group to its admin role.
+- **Mail bypasses the proxy on purpose.** SMTP/IMAPS ports go straight to Stalwart on the compute node, since Traefik is only used for its web UI.
+- **Secrets** are kept in Ansible Vault. The vault password is fetched from the OS keychain (`vault-client.sh`) and never stored in the repo.
+- **Pinned images.** Container versions are pinned and updated through Renovate PRs, not `:latest` auto-pulls. Exceptions are listed in `TODO.md`.
+
+## Repository layout
+
+```
+inventory/
+  hosts.yml                 # groups and hosts (public copy uses placeholder IPs)
+  group_vars/<group>/       # per-group vars; host_services lists the roles a group runs
+  group_vars/all/vault.yml  # Ansible Vault (not committed, see vault.yml.example)
+  host_vars/<host>.yml      # mesh IP and per-host overrides (e.g. netbird_mode, arcane_mode)
+playbooks/                  # entry points, see below
+roles/                      # one role per service + baseline roles (common, docker, netbird, ...)
+renovate.json               # dependency update rules
+```
 
 ## Playbooks
 
-Playbooks should follow the ansible lint style guide and general best practises from ansible community.
+| Playbook | What it does | Disruptive? |
+| --- | --- | --- |
+| `site.yml` | Full desired state: baseline on every node, then each role from the group's `host_services` | No, safe to run from CI |
+| `bootstrap.yml` | First run on a new node (user, keys, Docker, NetBird, agents), then chains into `patch.yml` | Can reboot |
+| `patch.yml` | `apt full-upgrade`, reboots if required, one host at a time (`serial: 1`) | Yes, reboots |
+| `maintenance.yml` | apt update and autoremove only | No |
+| `traefik_update.yml` | Pushes Traefik config and dynamic routes to the edge | No |
 
-General rule of thumb is:
+```sh
+ansible-playbook playbooks/site.yml                       # converge everything
+ansible-playbook playbooks/site.yml --tags traefik        # one service
+ansible-playbook playbooks/bootstrap.yml --limit <host>   # onboard a new node
+ansible-playbook playbooks/patch.yml --limit 'all:!edge'  # patch, keep the edge up
+```
 
-- keep play CI/DC ready. No vars promt from aplication specific playboks and change only what needs to be changed
-- if a playbook restart services or a whole host make sure to note that on the top of the playbook in form of a comment
-- every playbook must start with commnets about what that playbook does, any destructive action it does (deleting a bunch of files, modifiying files with sed, ect). This should be redable in no more than 10s
+Adding a service to a node means adding it to that list. Baseline roles must not be listed in `host_services`, otherwise they run twice.
 
-You may not declare service roles per host that are already defined in  `./playbooks/site.yml` **Basline every node**.
-This prevents plays from running twice.
+## Conventions
 
-  ### Playbook informatin template
+- Every playbook starts with a short comment block: what it does, which roles it uses, important vars, and whether it restarts or reboots anything.
+- Playbooks must be CI-ready: no `vars_prompt`, idempotent, change only what needs changing (this is implemented to some extend. See `TODO.md`).
+- A new service always gets its own role; plain playbooks are kept for one-off operations.
+- Container config changes trigger handlers that restart only the affected stack.
 
+## Secrets
 
-  ```
-    # This playbook does what
-    # This playbook uses wich roles
-    # If this playbook uses hosts specific vars, list the most important ones
-    # Tasks/plays that are run after, or specific ways to run a playbook
-  ```
+Real secrets live in `inventory/group_vars/all/vault.yml`.
 
-### Roles
+```sh
+cp inventory/group_vars/all/vault.yml.example inventory/group_vars/all/vault.yml
+# fill in the CHANGEME values, then
+ansible-vault encrypt inventory/group_vars/all/vault.yml
+```
 
-Roles are used when there is more than 4 tasks in a playbook or when a new service is being installed.
+## Roadmap
 
+Open work is tracked in [`TODO.md`](TODO.md). Highlights:
 
-Roles are made with a `./playbooks/create_role.yml` playbook. It will create a new directry in `./roles` folder and than create templates, main.yml, tasks files and folders. The play comes with some variables that are filled with a user promt inside the terminal.
-
-## Exepctions
-Arcane for now does not support single token for deployment of new servers. Rather it's needed to firs create new enviroment in arcane ui and paste the token with the coresponding server hostname in Ansible vault
-
-Nextcloi AIO is a single container that runs whole nextcloud stack rather that it being provisioned as multiple containers.
-
-### Interesting notes
-
-Guard against the whole class of it going forward: the key: "{{ var }}" mapping form instead of the - KEY=value list form is less prone to this, since YAML trims around the colon:
-
-yaml
-environment:
-AGENT_TOKEN:{{ vault_arcane_tokens[inventory_hostname] }}
-
-docker inspect backrest | jq '.[0].NetworkSettings.Ports'
-docker inspect backrest | jq -r '.[0].Config.Env[]'
-ansible-inventory --host htz-pro-comp-01 | jq 'keys'
-
-ansible all -a "date" 
-
-security delete-generic-password -a ansible -s ansible-vault
-security dump-keychain | grep ansible
-security delete-generic-password -a ansible -s ansible-vault -U #to update the password
-
-ansible localhost -m debug -a 'var=ansible_vault_secret_name'
-
+- CrowdSec + Coraza (OWASP CRS) WAF on the edge
+- Split the vault per group so each host only reads its own secrets
+- Template the remaining hard-coded mesh IPs in Traefik routes from `hostvars`
+- Automate the NetBird control-plane deployment (server role)
+- Borgmatic / crontab backups with a recency check
