@@ -1,0 +1,14 @@
+---
+http:
+  routers:
+    vaultwarden:
+      rule: "Host(`vault.dark-forge.com`)"
+      entryPoints:
+        - https
+      service: vaultwarden
+
+  services:
+    vaultwarden:
+      loadBalancer:
+        servers:
+          - url: "http://10.10.106.181:11002"

@@ -1,0 +1,14 @@
+---
+http:
+  routers:
+    authentik:
+      rule: "Host(`auth.dark-forge.com`)"
+      entryPoints:
+        - https
+      service: authentik
+
+  services:
+    authentik:
+      loadBalancer:
+        servers:
+          - url: "http://authentik-server:9000"

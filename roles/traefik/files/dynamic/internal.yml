@@ -1,0 +1,64 @@
+# TODO replace the vpn.dark-forge.com with and j2 env
+---
+http:
+  routers:
+    arcane:
+      entryPoints:
+        - https
+      rule: "Host(`docker.vpn.dark-forge.com`)"
+      middlewares:
+        - mesh-only@file
+      service: arcane
+
+    forgejo:
+      entryPoints:
+        - https
+      rule: "Host(`forgejo.vpn.dark-forge.com`)"
+      middlewares:
+        - mesh-only@file
+      service: forgejo
+
+    traefik:
+      entryPoints:
+        - https
+      rule: "Host(`traefik.vpn.dark-forge.com`)"
+      middlewares:
+        - mesh-only@file
+      service: api@internal
+
+    beszel:
+      entryPoints:
+        - https
+      rule: "Host(`beszel.vpn.dark-forge.com`)"
+      middlewares:
+        - mesh-only@file
+      service: beszel
+
+    backrest:
+      entryPoints:
+        - https
+      rule: "Host(`backrest.vpn.dark-forge.com`)"
+      middlewares:
+        - mesh-only@file
+      service: backrest
+
+  services:
+    arcane:
+      loadBalancer:
+        servers:
+          - url: "http://10.10.44.178:3552"
+
+    forgejo:
+      loadBalancer:
+        servers:
+          - url: "http://10.10.44.178:3205"
+
+    beszel:
+      loadBalancer:
+        servers:
+          - url: "http://10.10.44.178:8090"
+
+    backrest:
+      loadBalancer:
+        servers:
+          - url: "http://10.10.106.181:9898"

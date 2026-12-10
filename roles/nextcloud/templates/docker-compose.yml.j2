@@ -1,0 +1,43 @@
+# ignored options for 'all-in-one'
+# --sig-proxy=false
+name: nextcloud
+services:
+    all-in-one:
+        init: true
+        container_name: nextcloud-aio-mastercontainer
+        restart: unless-stopped
+        ports:
+            - "{{ netbird_ip }}:8082:8080"
+        volumes:
+            - nextcloud_aio_mastercontainer:/mnt/docker-aio-config
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+        image: nextcloud/all-in-one:latest
+        environment:
+        - APACHE_PORT=11000
+        #- APACHE_ADDITIONAL_NETWORK=proxy
+        - APACHE_IP_BINDING={{ netbird_ip }}
+        - COLLABORA_SECCOMP_DISABLED=false
+        #- COLLABORA_ADDITIONAL_HOSTS=cloud.dark-forge.com
+        - SKIP_DOMAIN_VALIDATION=true
+        - DOCKER_SOCKET_PATH=/var/run/docker.sock
+        - DISABLE_BACKUP_SECTION=false
+        - NEXTCLOUD_DATADIR=/srv/nextcloud/data
+        #- NEXTCLOUD_MOUNT=/srv/
+        - NEXTCLOUD_UPLOAD_LIMIT=10G
+        - NEXTCLOUD_MAX_TIME=7200
+        - NEXTCLOUD_MEMORY_LIMIT=5024M
+        - NEXTCLOUD_STARTUP_APPS=deck twofactor_totp tasks calendar contacts
+        - NEXTCLOUD_ADDITIONAL_APKS=imagemagick ffmpeg
+        - NEXTCLOUD_ADDITIONAL_PHP_EXTENSIONS=imagick
+        - AIO_COMMUNITY_CONTAINERS=
+        network_mode: bridge
+          
+        
+volumes:
+    nextcloud_aio_mastercontainer:
+        external: true
+        name: nextcloud_aio_mastercontainer
+networks:
+  nextcloud-aio:
+    name: nextcloud-aio
+    external: true

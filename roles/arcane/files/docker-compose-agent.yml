@@ -1,0 +1,23 @@
+# Edge agent - connects outbound, no exposed ports required
+# Image version is pinned to ensure stability, update as needed
+---
+services:
+  arcane-edge-agent:
+    image: ghcr.io/getarcaneapp/agent:v3
+    container_name: arcane-edge-agent
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - ARCANE_EDGE_AGENT=true
+      - ARCANE_AGENT_TOKEN=${AGENT_TOKEN:?AGENT_TOKEN not set}
+      - ARCANE_MANAGER_API_URL=${MANAGER_API_URL:?MANAGER_API_URL not set}
+      - ARCANE_PROJECTS_DIRECTORY=/srv/
+      - ARCANE_AGENT_TRANSPORT=auto
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - arcane-data:/app/data
+      - /srv:/srv
+
+volumes:
+  arcane-data:

@@ -1,0 +1,12 @@
+---
+- name: Restart_traefik
+  community.docker.docker_compose_v2:
+    project_src: "{{ core_dir }}/traefik"
+    state: restarted
+    remove_orphans: true
+
+- name: Redeploy_traefik
+  community.docker.docker_compose_v2:
+    project_src: "{{ core_dir }}/traefik"
+    state: present
+    remove_orphans: true

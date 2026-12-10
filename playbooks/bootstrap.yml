@@ -1,0 +1,20 @@
+# First-run playbook for a new node:
+# ansible user + keys, Docker, NetBird enrollment,
+# Arcane (server/agent by group), Beszel (server/agent) depending by env var.
+# Chains into patch.yml. Run with: --limit <new-node>
+
+---
+- name: Provision new node
+  hosts: "all:!backup"
+  become: true
+  roles:
+    - { role: common, tags: common }
+    - { role: docker, tags: docker }
+    - { role: beszel, tags: beszel }
+    - { role: arcane, tags: arcane }
+    - { role: netbird, tags: netbird }
+
+- name: Patch after provision
+  ansible.builtin.import_playbook: patch.yml
+  tags:
+    - patch

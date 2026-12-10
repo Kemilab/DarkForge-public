@@ -1,0 +1,30 @@
+---
+- name: Create Beszel server directories
+  ansible.builtin.file:
+    path: "{{ core_dir }}/beszel"
+    owner: ansible
+    group: ansible
+    mode: "0755"
+    state: directory
+
+- name: Render Beszel server .env file
+  ansible.builtin.template:
+    src: .env-server.j2
+    dest: "{{ core_dir }}/beszel/.env"
+    owner: ansible
+    group: ansible
+    mode: "0644"
+
+- name: Copy Beszel server docker compose file
+  ansible.builtin.copy:
+    src: docker-compose.yml
+    dest: "{{ core_dir }}/beszel/docker-compose.yml"
+    owner: ansible
+    group: ansible
+    mode: "0600"
+
+- name: Start Beszel server docker compose
+  community.docker.docker_compose_v2:
+    project_src: "{{ core_dir }}/beszel/"
+    state: present
+    remove_orphans: true

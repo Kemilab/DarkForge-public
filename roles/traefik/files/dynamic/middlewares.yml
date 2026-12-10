@@ -1,0 +1,8 @@
+---
+# dynamic/middlewares.yml
+http:
+  middlewares:
+    mesh-only:
+      ipAllowList:
+        sourceRange:
+          - "10.10.0.0/16"

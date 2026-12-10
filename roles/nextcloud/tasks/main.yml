@@ -1,0 +1,21 @@
+---
+- name: Render Nextcloud docker compose
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ apps_dir }}/nextcloud/docker-compose.yml"
+    owner: ubuntu
+    group: docker
+    mode: "0644"
+
+- name: Start Nextcloud
+  community.docker.docker_compose_v2:
+    project_src: "{{ apps_dir }}/nextcloud/"
+    state: present
+    remove_orphans: true
+
+- name: Set Nextcloud trusted proxy
+  ansible.builtin.command:
+    cmd: >
+      docker exec --user www-data nextcloud-aio-nextcloud
+      php occ config:system:set trusted_proxies 2 --value={{ edge_mesh_ip }}
+  changed_when: false

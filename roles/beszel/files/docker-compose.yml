@@ -1,0 +1,32 @@
+---
+services:
+  beszel:
+    image: henrygd/beszel:0.21.2
+    container_name: beszel-server
+    restart: unless-stopped
+    environment:
+      APP_URL: ${HUB_URL}
+    ports:
+      - 10.10.44.178:8090:8090 # TODO make netbird ip addes a var
+    volumes:
+      - ./beszel_data:/beszel_data
+      - ./beszel_socket:/beszel_socket
+
+  beszel-agent:
+    image: henrygd/beszel-agent:0.21.2
+    container_name: beszel-agent
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./beszel_agent_data:/var/lib/beszel-agent
+      - ./beszel_socket:/beszel_socket
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket:ro
+    environment:
+      LISTEN: /beszel_socket/beszel.sock
+      HUB_URL: ${HUB_URL}
+      TOKEN: ${HUB_TOKEN}
+      KEY: ${HUB_KEY}
+    healthcheck:
+      test: ["CMD", "/agent", "health"]
+      interval: 120s

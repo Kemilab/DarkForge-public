@@ -1,0 +1,8 @@
+---
+- name: Install Beszel server
+  ansible.builtin.include_tasks: server.yml
+  when: beszel_mode == "server"
+
+- name: Install Beszel agent
+  ansible.builtin.include_tasks: agent.yml
+  when: beszel_mode == "agent"

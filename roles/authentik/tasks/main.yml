@@ -1,0 +1,56 @@
+---
+- name: Create Authentik directory
+  ansible.builtin.file:
+    path: "{{ core_dir }}/authentik"
+    owner: "{{ deploy_owner }}"
+    group: "{{ deploy_group }}"
+    mode: "0755"
+    state: directory
+
+- name: Create Authentik cert directory
+  ansible.builtin.file:
+    path: "{{ core_dir }}/authentik/certs"
+    mode: "0750"
+    state: directory
+
+- name: Create Authentik template directory
+  ansible.builtin.file:
+    path: "{{ core_dir }}/authentik/custom-templates"
+    mode: "0700"
+    state: directory
+
+- name: Create Authentik data directory
+  ansible.builtin.file:
+    path: "{{ core_dir }}/authentik/data"
+    owner: "1000"
+    group: "1000"
+    mode: "0770"
+    state: directory
+
+- name: Create Authentik postgres directory
+  ansible.builtin.file:
+    path: "{{ core_dir }}/authentik/db"
+    state: directory
+    mode: "0700"
+
+- name: Copy Docker Compose file
+  ansible.builtin.copy:
+    src: docker-compose.yml
+    dest: "{{ core_dir }}/authentik/docker-compose.yml"
+    owner: "{{ deploy_owner }}"
+    group: "{{ deploy_group }}"
+    mode: "0644"
+
+- name: Create .env file
+  ansible.builtin.template:
+    src: .env.j2
+    dest: "{{ core_dir }}/authentik/.env"
+    owner: "{{ deploy_owner }}"
+    group: "{{ deploy_group }}"
+    mode: "0600"
+
+- name: Start Authentik
+  community.docker.docker_compose_v2:
+    project_src: "{{ core_dir }}/authentik/"
+    state: present
+    remove_orphans: true

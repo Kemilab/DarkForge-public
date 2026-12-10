@@ -1,0 +1,14 @@
+---
+http:
+  routers:
+    hydrodactyl:
+      rule: "Host(`panel.dark-forge.com`)"
+      entryPoints:
+        - https
+      service: hydrodactyl
+
+  services:
+    hydrodactyl:
+      loadBalancer:
+        servers:
+          - url: "http://10.10.106.181:8000"

@@ -1,0 +1,10 @@
+---
+- name: Restart_arcane_agent
+  community.docker.docker_compose_v2:
+    project_src: "{{ core_dir }}/arcane/"
+    state: restarted
+
+- name: Restart_arcane
+  community.docker.docker_compose_v2:
+    project_src: "{{ core_dir }}/arcane/"
+    state: restarted

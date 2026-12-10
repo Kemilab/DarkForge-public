@@ -1,0 +1,14 @@
+---
+http:
+  routers:
+    wordpress:
+      entryPoints:
+        - https
+      rule: "Host(`dark-forge.com`)"
+      service: wordpress
+
+  services:
+    wordpress:
+      loadBalancer:
+        servers:
+          - url: "http://ora-pro-mgmt-01.darkforge.vpn:2566"

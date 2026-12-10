@@ -1,0 +1,24 @@
+# General update/upgrade playbook
+# No destructive, no reboot
+# Ment to be used as include playbook
+
+---
+- name: Update and Upgrade apt packages
+  hosts: "all:!backup"
+  become: true
+  tasks:
+    - name: Disable unattended-upgrades
+      ansible.builtin.systemd:
+        name: unattended-upgrades
+        enabled: false
+        state: stopped
+
+    - name: Update apt repo and packages
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Remove unused packages
+      ansible.builtin.apt:
+        autoremove: true
+        purge: true

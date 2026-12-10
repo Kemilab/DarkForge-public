@@ -1,0 +1,8 @@
+---
+- name: Update traefik dynamic conf
+  hosts: edge
+  become: true
+  gather_facts: false
+
+  roles:
+    - traefik

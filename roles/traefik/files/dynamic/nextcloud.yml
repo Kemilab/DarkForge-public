@@ -1,0 +1,38 @@
+---
+http:
+  routers:
+    nextcloud:
+      rule: Host(`cloud.dark-forge.com`)
+      entrypoints:
+        - https
+      service: nextcloud
+      middlewares:
+        - nextcloud-chain
+      tls:
+        certresolver: cloudflare
+  services:
+    nextcloud:
+      loadBalancer:
+        servers:
+          - url: "http://10.10.106.181:11000"
+        passHostHeader: true
+  middlewares:
+    nextcloud-secure-headers:
+      headers:
+        browserXssFilter: true
+        contentTypeNosniff: true
+        frameDeny: false
+        #customFrameOptionsValue: SAMEORIGIN
+        hostsProxyHeaders:
+          - "X-Forwarded-Host"
+        referrerPolicy: same-origin
+        customResponseHeaders:
+          X-Content-Type-Options: nosniff
+          X-Frame-Options: SAMEORIGIN
+          server: ""
+          X-Powered-By: ""
+          X-Robots-Tag: "none,noarchive,nosnippet,notranslate,noimageindex,noindex,nofollow"
+    nextcloud-chain:
+      chain:
+        middlewares:
+          - nextcloud-secure-headers

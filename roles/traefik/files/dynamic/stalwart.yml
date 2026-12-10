@@ -1,0 +1,14 @@
+---
+http:
+  routers:
+    stalwart:
+      rule: "Host(`mail.dark-forge.com`)"
+      entryPoints:
+        - https
+      service: stalwart
+
+  services:
+    stalwart:
+      loadBalancer:
+        servers:
+          - url: "https://10.10.106.181:443"

@@ -1,0 +1,16 @@
+---
+- name: Install NetBird pear # TODO: This should be pinned to a specific NetBird apt repo
+  ansible.builtin.shell:
+    cmd: "set -o pipefail && curl -fsSL https://pkgs.netbird.io/install.sh | sh"
+    executable: /bin/bash
+  args:
+    creates: /usr/bin/netbird
+
+- name: Enroll NetBird
+  ansible.builtin.command:
+    cmd: "netbird up --management-url https://vpn.dark-forge.com --setup-key {{ vault_netbird_setup_key }}"
+
+- name: Ensure netbird service enabled
+  ansible.builtin.systemd_service:
+    name: netbird
+    enabled: true

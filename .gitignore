@@ -1,0 +1,6 @@
+.vault_pass
+*.vault_pass
+acme.json
+.ansible/
+
+inventory/group_vars/*/vault.yml

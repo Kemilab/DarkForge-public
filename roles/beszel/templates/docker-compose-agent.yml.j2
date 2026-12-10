@@ -1,0 +1,24 @@
+services:
+  beszel-agent:
+    image: henrygd/beszel-agent:0.21.2-alpine
+    container_name: beszel-agent
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./beszel_agent_data:/var/lib/beszel-agent
+      - /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket:ro
+{% if beszel_extra_drives | default([]) | length > 0 %}
+    devices:
+{% for d in beszel_extra_drives %}
+      - {{ d.host_path }}:{{ d.host_path }}
+{% endfor %}
+{% endif %}
+    environment:
+      LISTEN: "45876"
+      KEY: "{{beszel_agent_public_key}}"
+      TOKEN: "{{vault_beszel_token}}"
+      HUB_URL: "{{beszel_hub_url}}"
+    cap_add:
+    - SYS_RAWIO # required for S.M.A.R.T. data
+    - SYS_ADMIN # required for NVMe S.M.A.R.T. data

@@ -1,0 +1,28 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:1.37.5
+    container_name: vaultwarden
+    restart: unless-stopped
+    ports:
+        - "{{ netbird_ip }}:11002:80"
+    env_file:
+        - .env
+    environment:
+      DOMAIN: "https://vault.dark-forge.com"  # required when using a reverse proxy; your domain; vaultwarden needs to know it's https to work properly with attachments
+      SIGNUPS_ALLOWED: "false" # Deactivate this with "false" after you have created your account so that no strangers can register
+      WEBSOCKET_ENABLED: true
+      ADMIN_TOKEN: "${ADMIN_TOKEN:?ADMIN_TOKEN not set}"
+      PUSH_ENABLED: true
+      PUSH_INSTALLATION_ID: "${PUSH_INSTALLATION_ID:?PUSH_INSTALLATION_ID not set}"
+      PUSH_INSTALLATION_KEY: "${PUSH_INSTALLATION_KEY:?PUSH_INSTALLATION_KEY not set}"
+      PUSH_RELAY_URI: "https://api.bitwarden.eu"
+      PUSH_IDENTITY_URI: "https://identity.bitwarden.eu"
+      USE_SYSLOG: true
+      EXTENDED_LOGGING: true
+      LOG_LEVEL: error
+    logging:
+      driver: syslog
+      options:
+        tag: "vaultwarden-app"
+    volumes:
+      - {{ apps_dir }}/vaultwarden/data:/data

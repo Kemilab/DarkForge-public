@@ -1,0 +1,29 @@
+---
+# site.yml - describes the state of a whole fleet of servers
+# Rols are picked up from host_vars folder
+# Safe to run from CI, no restart of server and services
+
+- name: Basline every node
+  hosts: all
+  become: true
+  roles:
+    - { role: common, tags: [basline, common] }
+    - { role: docker, tags: [basline, docker] }
+    - { role: beszel, tags: [basline, beszel] }
+    - { role: arcane, tags: [basline, arcane] }
+    - { role: netbird, tags: [basline, netbird] }
+
+- name: Deploy per-host services
+  hosts: "all:!backup"
+  become: true
+  tasks:
+    - name: Include service role
+      ansible.builtin.include_role:
+        name: "{{ service }}"
+        apply:
+          tags: ["{{ service }}"]
+      loop: "{{ host_services }}"
+      loop_control:
+        loop_var: service
+        label: "{{ service }}"
+      tags: always

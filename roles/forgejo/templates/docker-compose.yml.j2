@@ -1,0 +1,65 @@
+services:
+  server:
+    image: codeberg.org/forgejo/forgejo:17.0.2
+    container_name: forgejo-server
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/Zagreb
+      - FORGEJO__database__DB_TYPE=postgres
+      - FORGEJO__database__HOST=database:5432
+      - FORGEJO__database__NAME=forgejo
+      - FORGEJO__database__USER=forgejo
+      - FORGEJO__database__PASSWD=${FORGEJO_DATABASE_PASSWORD:?Forgejo DB password has not been set}
+    volumes:
+      - ./data:/data
+    ports:
+      - {{ netbird_ip }}:3205:3000
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: postgres:17.12
+    container_name: forgejo-database
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=forgejo
+      - POSTGRES_USER=forgejo
+      - POSTGRES_PASSWORD=${FORGEJO_DATABASE_PASSWORD:?Forgejo DB password has not been set}
+    volumes:
+      - ./database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U forgejo"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  docker-in-docker:
+    image: docker:dind
+    container_name: docker_dind
+    hostname: docker-in-docker
+    privileged: true
+    restart: unless-stopped
+    environment:
+      - DOCKER_TLS_CERTDIR=/certs
+    volumes:
+      - dind-certs:/certs
+
+  runner:
+    image: data.forgejo.org/forgejo/runner:13.3.0
+    container_name: forgejo-runner
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      - DOCKER_HOST=tcp://docker-in-docker:2376
+      - DOCKER_TLS_VERIFY=1
+      - DOCKER_CERT_PATH=/certs/client
+    volumes:
+      - dind-certs:/certs
+      - ./runner:/data
+    depends_on:
+      - docker-in-docker
+      - server
+    command: '/bin/sh -c "sleep 5; forgejo-runner daemon --config /data/config.yml"'
+volumes:
+  dind-certs:

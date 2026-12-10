@@ -1,0 +1,45 @@
+---
+services:
+  db:
+    image: mariadb:10.11 # It is better to use a specific version than 'latest'
+    container_name: wordpress-db
+    volumes:
+      - /srv/wordpress/data:/var/lib/mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD?MYSQL_ROOT_PASSWORD variable not set}
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD?MYSQL_PASSWORD variable not set}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - wordpress
+
+  wordpress:
+    image: wordpress:php8.5-apache
+    container_name: wordpress-app
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - /srv/wordpress/www:/var/www/html
+    ports:
+      - "{{netbird_ip}}:2566:80"
+    restart: always
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD?MYSQL_PASSWORD not set}
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DEBUG: 0 
+    networks:
+      - wordpress
+
+networks:
+  wordpress:
+    driver: bridge

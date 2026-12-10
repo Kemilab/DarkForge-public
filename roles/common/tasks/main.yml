@@ -1,0 +1,72 @@
+---
+- name: Create ansible group
+  ansible.builtin.group:
+    name: ansible
+    state: present
+
+- name: Create ansible user
+  ansible.builtin.user:
+    name: ansible
+    group: ansible
+    home: /home/ansible
+    state: present
+    shell: /bin/bash
+
+- name: Allow ansible passwordless sudo on machines
+  community.general.sudoers:
+    name: ansible
+    user: ansible
+    commands: ALL
+    nopassword: true
+
+- name: Add ssh key for an ansible user
+  ansible.posix.authorized_key:
+    user: ansible
+    state: present
+    key: "{{ item }}"
+  loop: "{{ ansible_authorized_keys }}"
+
+# tries to prevent Apt lock errors
+- name: Disable apt daily timers
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: false
+    state: stopped
+  loop:
+    - apt-daily.timer
+    - apt-daily-upgrade.timer
+
+- name: Apply server hostname
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
+
+- name: Set time zone to UTC
+  community.general.timezone:
+    name: UTC
+
+- name: Use 24-hour time format
+  ansible.builtin.lineinfile:
+    path: /etc/default/locale
+    regexp: "^LC_TIME="
+    line: "LC_TIME=C.UTF-8"
+    create: true
+    mode: "0644"
+
+- name: Install chrony
+  ansible.builtin.apt:
+    name: chrony
+    state: present
+
+- name: Ensure chrony is running
+  ansible.builtin.systemd_service:
+    name: chrony
+    enabled: true
+    state: started
+
+- name: Wait for clock to be NTP-synchronized
+  ansible.builtin.command: timedatectl show -p NTPSynchronized --value
+  register: common_ntp_synced
+  until: common_ntp_synced.stdout == "yes"
+  retries: 12
+  delay: 5
+  changed_when: false

@@ -1,0 +1,9 @@
+---
+# TODO Replce the whole role with Netbirds ansible collection
+- name: Install Netbird peer
+  ansible.builtin.include_tasks: peer.yml
+  when: netbird_mode == "peer"
+
+- name: Install Netbird server
+  ansible.builtin.include_tasks: server.yml
+  when: netbird_mode == "server"

@@ -1,0 +1,60 @@
+---
+- name: Create Calagopus directories
+  ansible.builtin.file:
+    path: "{{ apps_dir }}/calagopus"
+    owner: ansible
+    group: docker
+    mode: "0755"
+    state: directory
+
+- name: Create required subdirectories
+  ansible.builtin.file:
+    path: "{{ apps_dir }}/calagopus/{{ item }}"
+    state: directory
+    owner: ansible
+    group: docker
+    mode: "0755"
+  loop:
+    - data
+    - logs
+    - cache
+    - pterodactyl
+
+- name: Create postgres subdirectory
+  ansible.builtin.file:
+    path: "{{ apps_dir }}/calagopus/postgres"
+    state: directory
+    owner: "70"
+    group: docker
+    mode: "0700"
+
+- name: Create wings config
+  ansible.builtin.copy:
+    content: "app_name: Calagopus\n"
+    dest: "{{ apps_dir }}/calagopus/wings-config.yml"
+    owner: ansible
+    group: docker
+    mode: "0644"
+    force: false
+
+- name: Render Docker Compose
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ apps_dir }}/calagopus/docker-compose.yml"
+    mode: "0755"
+    owner: ansible
+    group: docker
+
+- name: Render .env file
+  ansible.builtin.template:
+    src: .env.j2
+    dest: "{{ apps_dir }}/calagopus/.env"
+    mode: "0600"
+    owner: ansible
+    group: docker
+
+- name: Start Calagopus stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ apps_dir }}/calagopus"
+    state: present
+    remove_orphans: true

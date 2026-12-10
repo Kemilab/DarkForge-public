@@ -1,0 +1,41 @@
+---
+- name: Create Stalwart data directory
+  ansible.builtin.file:
+    path: "{{ apps_dir }}/stalwart/{{ item }}"
+    state: directory
+    owner: "2000"
+    group: "2000"
+    mode: "0700"
+  loop:
+    - data
+    - etc
+
+- name: Create Stalwart postgres directory
+  ansible.builtin.file:
+    path: "{{ apps_dir }}/stalwart/db"
+    state: directory
+    owner: "999"
+    group: "999"
+    mode: "0700"
+
+- name: Render Stalwart docker compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ apps_dir }}/stalwart/docker-compose.yml"
+    owner: "{{ deploy_owner }}"
+    group: "{{ deploy_group }}"
+    mode: "0644"
+
+- name: Render Stalwart .env file
+  ansible.builtin.template:
+    src: .env.j2
+    dest: "{{ apps_dir }}/stalwart/.env"
+    owner: "{{ deploy_owner }}"
+    group: "{{ deploy_group }}"
+    mode: "0600"
+
+- name: Start Stalwart docker compose
+  community.docker.docker_compose_v2:
+    project_src: "{{ apps_dir }}/stalwart/"
+    state: present
+    remove_orphans: true

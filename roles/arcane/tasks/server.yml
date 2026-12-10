@@ -1,0 +1,31 @@
+---
+- name: Create Arcane directory
+  ansible.builtin.file:
+    path: "{{ core_dir }}/arcane"
+    owner: ubuntu
+    group: docker
+    mode: "0755"
+    state: directory
+
+- name: Copy Arcane Docker Compose file
+  ansible.builtin.copy:
+    src: docker-compose-server.yml
+    dest: "{{ core_dir }}/arcane/docker-compose.yml"
+    owner: ubuntu
+    group: docker
+    mode: "0644"
+  notify: Restart_arcane
+
+- name: Create Arcane .env file
+  ansible.builtin.template:
+    src: .env-server.j2
+    dest: "{{ core_dir }}/arcane/.env"
+    owner: ubuntu
+    group: docker
+    mode: "0600"
+  notify: Restart_arcane
+
+- name: Start Arcane Arcane
+  community.docker.docker_compose_v2:
+    project_src: "{{ core_dir }}/arcane/"
+    state: present

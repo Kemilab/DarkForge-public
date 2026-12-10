@@ -1,0 +1,26 @@
+---
+services:
+  traefik:
+    image: traefik:v3.7.19
+    container_name: traefik
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      proxy:
+        ipv4_address: 172.19.0.100
+    ports:
+      # - 80:80
+      - 443:443/tcp
+      - 443:443/udp
+    environment:
+      CF_DNS_API_TOKEN: ${CF_DNS_API_TOKEN}
+    volumes:
+      - "/etc/localtime:/etc/localtime:ro"
+      - "./dynamic/:/dynamic:ro"
+      - "./data/:/data:ro"
+      - "./data/acme.json:/acme.json:rw"
+      - "./data/traefik.yml:/traefik.yml:ro"
+networks:
+  proxy:
+    external: true

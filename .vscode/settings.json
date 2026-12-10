@@ -1,0 +1,18 @@
+{
+  "files.associations": {
+    "**/playbooks/**/*.yml": "ansible",
+    "**/roles/**/tasks/*.yml": "ansible",
+    "**/roles/**/handlers/*.yml": "ansible",
+    "**/roles/**/defaults/*.yml": "ansible",
+    "**/roles/**/vars/*.yml": "ansible",
+    "**/group_vars/**/*.yml": "ansible",
+    "**/host_vars/**/*.yml": "ansible",
+    "**/inventory/*.yml": "ansible"
+  },
+  "ansible.python.interpreterPath": "/opt/homebrew/opt/ansible/libexec/bin/python",
+  "yaml.schemas": {
+    "https://json.schemastore.org/traefik-v3.json": "roles/edge_setup/files/data/traefik.yml"
+  },
+  "ansible.validation.enabled": true,
+  "python-envs.defaultEnvManager": "ms-python.python:system"
+}

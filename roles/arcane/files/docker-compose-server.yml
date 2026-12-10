@@ -1,0 +1,37 @@
+---
+# Arcane Docker Compose Configuration
+# Generated at 23. 03. 2026. 10:39:38
+services:
+  arcane:
+    image: ghcr.io/getarcaneapp/manager:v3
+    container_name: arcane
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - 3552:3552
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /srv/core/arcane/data:/app/data
+    environment:
+      - ARCANE_APP_URL=docker.vpn.dark-forge.com
+      - PUID=1000
+      - PGID=1000
+      - ARCANE_ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - ARCANE_JWT_SECRET=${JWT_SECRET}
+      - ARCANE_LOG_LEVEL=info
+      - ARCANE_LOG_JSON=false
+      - ARCANE_OIDC_ENABLED=true
+      - ARCANE_OIDC_CLIENT_ID=${OIDC_CLIENT_ID}
+      - ARCANE_OIDC_CLIENT_SECRET=${OIDC_CLIENT_SECRET}
+      - ARCANE_OIDC_ISSUER_URL=https://auth.dark-forge.com/application/o/arcane
+      - ARCANE_OIDC_SCOPES=openid email profile groups
+      - ARCANE_OIDC_GROUPS_CLAIM=groups
+      - ARCANE_OIDC_ROLE_MAPPINGS=[{"claimValue":"darkforge-superadmin","roleId":"role_admin"}]
+      - ARCANE_OIDC_SKIP_TLS_VERIFY=false
+      - ARCANE_OIDC_AUTO_REDIRECT_TO_PROVIDER=false
+      - ARCANE_OIDC_MERGE_ACCOUNTS=true
+      - ARCANE_OIDC_PROVIDER_NAME=Authentik
+      - ARCANE_OIDC_PROVIDER_LOGO_URL=https://auth.dark-forge.com/static/dist/assets/icons/icon.png
+      - ARCANE_DATABASE_URL=file:data/arcane.db?_pragma=journal_mode(WAL)&_pragma=busy_timeout(2500)&_txlock=immediate
+      - ARCANE_TRIVY_IMAGE=ghcr.io/aquasecurity/trivy:0.76.2

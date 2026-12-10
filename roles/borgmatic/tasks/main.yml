@@ -1,0 +1,16 @@
+---
+- name: Install Borgbackup
+  ansible.builtin.apt:
+    name: borgbackup
+    state: present
+
+- name: Install UV package
+  ansible.builtin.shell:
+    cmd: set -o pipefail && curl -LsSf https://astral.sh/uv/install.sh | env UV_UNMANAGED_INSTALL="{{ uv_instalation_path }}" sh
+    executable: /bin/bash
+  args:
+    creates: "{{ uv_instalation_path }}/uv"
+
+- name: Crate an UV symbolic link
+  ansible.builtin.file:
+    src:

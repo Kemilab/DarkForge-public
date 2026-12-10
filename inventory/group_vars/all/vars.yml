@@ -1,0 +1,20 @@
+---
+docker_projects_path: "/srv"
+core_dir: "{{ docker_projects_path }}/core"
+apps_dir: "{{ docker_projects_path }}"
+
+ansible_authorized_keys:
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAu50+avziMia9AqJrWjCBvSii2/9XL17cc3JC17grcf "
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICYmtYBQ970pT2+99sFBDz70Ru7gVhiIHB4R7a6i+N3t "
+ansible_user: ansible
+
+deploy_owner: ansible
+deploy_group: docker
+
+beszel_agent_public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AEAAIHUg+5V6GPan+PXv2GeWsqtSBaqEVGzTqgWKzHef4tHn"
+beszel_hub_url: "https://example.com"
+
+edge_mesh_ip: "{{ hostvars['ora-pro-edge-01']['netbird_ip'] }}"
+mgmt_mesh_ip: "{{ hostvars['ora-pro-mgmt-01']['netbird_ip'] }}"
+
+host_services: []

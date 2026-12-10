@@ -1,0 +1,23 @@
+---
+# Copy to vault.yml and encrypt: ansible-vault encrypt inventory/group_vars/all/vault.yml
+vault_arcane_encryption_key: CHANGEME
+vault_arcane_jwt_secret: CHANGEME
+vault_arcane_oidc_client_id: CHANGEME
+vault_arcane_oidc_client_secret: CHANGEME
+vault_authentik_email_password: CHANGEME
+vault_authentik_postgres_password: CHANGEME
+vault_authentik_secret_key: CHANGEME
+vault_beszel_token: CHANGEME
+vault_calagopus_encryption_key: CHANGEME
+vault_calagopus_postgres_password: CHANGEME
+vault_cf_dns_api_token: CHANGEME
+vault_forgejo_postgres_password: CHANGEME
+vault_mysql_password: CHANGEME
+vault_mysql_root_password: CHANGEME
+vault_netbird_setup_key: CHANGEME
+vault_stalwart_postgres_password: CHANGEME
+vault_vaultwarden_admin_token: CHANGEME
+vault_vaultwarden_push_installation_id: CHANGEME
+vault_vaultwarden_push_installation_key: CHANGEME
+vault_arcane_tokens:
+  ora-pro-edge-01: CHANGEME

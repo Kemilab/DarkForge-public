@@ -1,0 +1,34 @@
+---
+- name: Create Arcane agent directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: ansible
+    group: docker
+    mode: "0755"
+  loop:
+    - "{{ core_dir }}/arcane"
+
+- name: Copy Arcane agent Docker Compose file
+  ansible.builtin.copy:
+    src: docker-compose-agent.yml
+    dest: "{{ core_dir }}/arcane/docker-compose.yml"
+    owner: ubuntu
+    group: docker
+    mode: "0644"
+  notify: restart_arcane_agent
+
+- name: Create Arcane agent .env file
+  ansible.builtin.template:
+    src: .env-agent.j2
+    dest: "{{ core_dir }}/arcane/.env"
+    owner: ubuntu
+    group: docker
+    mode: "0600"
+  notify: restart_arcane_agent
+
+- name: Start Arcane agent
+  community.docker.docker_compose_v2:
+    project_src: "{{ core_dir }}/arcane/"
+    state: present
+    remove_orphans: true

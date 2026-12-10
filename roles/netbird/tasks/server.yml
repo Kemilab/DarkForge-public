@@ -1,0 +1,7 @@
+---
+# Installs Netbird management server, enrolls it also as peer
+# This play includes ./netbird/peer.yml role
+# Setup key is need in vault for the peer enrolment
+
+- name: Enroll the Netbird server as a peer
+  ansible.builtin.include_tasks: peer.yml

@@ -1,0 +1,2 @@
+---
+host_services: [traefik, authentik]

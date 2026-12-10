@@ -1,0 +1,41 @@
+services:
+  mailserver:
+    image: stalwartlabs/stalwart:v1.1.1
+    container_name: stalwart_mail
+    restart: unless-stopped
+    hostname: mail.dark-forge.com
+    security_opt: [no-new-privileges:true]
+    env_file:
+      - .env
+    ports:
+      - 25:25
+      - 465:465
+      - 993:993
+      - 443:443
+      #- 4190:4190
+      - "{{ netbird_ip }}:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - "/etc/localtime:/etc/localtime:ro"
+      - "{{ apps_dir }}/stalwart/etc:/etc/stalwart"
+      - "{{ apps_dir }}/stalwart/data:/var/lib/stalwart"
+  
+  postgres:
+    image: postgres:17
+    container_name: stalwart-db
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    environment:
+       POSTGRES_USER: stalwart
+       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Stalwart pg password is not set!}
+       POSTGRES_DB: stalwart
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stalwart -d stalwart"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - "{{ apps_dir }}/stalwart/db:/var/lib/postgresql/data"
+    

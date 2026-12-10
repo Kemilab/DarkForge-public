@@ -1,0 +1,23 @@
+# vpn does not register to hub, possible issue with vpn interface
+---
+- name: Create Beszel agent directories
+  ansible.builtin.file:
+    path: "{{ core_dir }}/beszel"
+    owner: ansible
+    group: ansible
+    mode: "0755"
+    state: directory
+
+- name: Render Beszel agent docker compose template
+  ansible.builtin.template:
+    src: docker-compose-agent.yml.j2
+    dest: "{{ core_dir }}/beszel/docker-compose.yml"
+    owner: ansible
+    group: ansible
+    mode: "0644"
+
+- name: Start Beszel agent docker compose
+  community.docker.docker_compose_v2:
+    project_src: "{{ core_dir }}/beszel/"
+    state: present
+    remove_orphans: true

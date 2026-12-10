@@ -1,0 +1,6 @@
+---
+beszel_extra_drives:
+  - { host_path: /dev/nvme1, name: nvme1 }
+  - { host_path: /dev/nvme0, name: nvem0 }
+
+netbird_ip: 10.10.106.181
