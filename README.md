@@ -3,8 +3,9 @@
 Ansible code for a small self-hosted platform running on four VPS nodes (2× Oracle Cloud ARM, 2× Hetzner).
 Every service runs in Docker, all nodes are connected through a self-hosted NetBird mesh, and only one node faces the public web.
 
-> The primary repository lives on a self-hosted Forgejo instance reachable only over the NetBird mesh.
-> This is a sanitized public copy: real inventory IPs and the Ansible Vault are not included (see [Secrets](#secrets)).
+> **Note:** This is a sanitized public copy of my private repository, which lives on a self-hosted Forgejo instance reachable only over the NetBird mesh.
+> For security reasons it does not mirror the private repo 1:1: host IPs are replaced with placeholders, the Ansible Vault is removed (see [Secrets](#secrets)) and CI workflows are not included.
+> The roles, playbooks and architecture are otherwise the same code that runs in production.
 
 ## Architecture
 
