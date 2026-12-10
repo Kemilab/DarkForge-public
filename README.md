@@ -1,3 +1,5 @@
+![image](https://dark-forge.com/wp-content/uploads/2025/03/Dark-Forge_word-logo.png)
+
 # DarkForge-Infra
 
 Ansible code for a small self-hosted platform running on four VPS nodes (2× Oracle Cloud ARM, 2× Hetzner).
